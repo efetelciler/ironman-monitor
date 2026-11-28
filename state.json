@@ -1,0 +1,30 @@
+{
+  "races": {
+    "IRONMAN 70.3 Venice-Jesolo": {
+      "status": "SOLD_OUT",
+      "fingerprint": "acfdb3efc31b4ed7",
+      "snippet": "2027 Experience Oman IRONMAN Pro Series Schedule Revealed\nApril 24, 2027\nBy entering your information and selecting ‘SIGN UP’ you agree that we may collect and use your personal data provided in this form\nIPS 2027 Schedule Announce Card\nOctober 17, 2027\nRegister\nRegister a club\nRegistration\nRegistration Opening Soon\nRegistration Overview\nRegistration Sold Out\nSeptember 18, 2027",
+      "errors": 0
+    },
+    "IRONMAN 70.3 Malaga": {
+      "status": "SOLD_OUT",
+      "fingerprint": "293e5469fd0a170c",
+      "snippet": "2027 Experience Oman IRONMAN Pro Series Schedule Revealed\nApril 18, 2027\nApril 3, 2027\nBy entering your information and selecting ‘SIGN UP’ you agree that we may collect and use your personal data provided in this form\nGeneral Registration Sold Out\nIPS 2027 Schedule Announce Card\nOctober 23, 2027\nOctober 31, 2027\nRegister a club\nRegistration\nRegistration Overview\nRegistration Sold Out",
+      "errors": 0
+    },
+    "IRONMAN 70.3 Hradec Kralove (ironman.com)": {
+      "status": "SOLD_OUT",
+      "fingerprint": "85a708d412a7ae12",
+      "snippet": "2027 Experience Oman IRONMAN Pro Series Schedule Revealed\nAugust 15, 2027\nBy entering your information and selecting ‘SIGN UP’ you agree that we may collect and use your personal data provided in this form\nIPS 2027 Schedule Announce Card\nMay 23, 2027\nRegister a club\nRegistration\nRegistration Opening Soon\nRegistration Overview\nRegistration Sold Out\nSign up for important notifications about race dates, announcements, and other related",
+      "errors": 0
+    },
+    "IRONMAN 70.3 Hradec Kralove (Slotmarket - official registration)": {
+      "status": "NOT_LISTED",
+      "fingerprint": "e3b0c44298fc1c14",
+      "snippet": "",
+      "errors": 0
+    }
+  },
+  "last_heartbeat": "2026-11-28",
+  "last_heartbeat_day": "2026-11-28"
+}
