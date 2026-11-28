@@ -134,10 +134,10 @@ def main():
         print(name, "->", res["status"])
 
         if errors:
-            # Keep last good status; alert once after ~6 hours of failures.
+            # Keep last good status; alert once after ~6 hours of failures (24 x 15 min).
             res = {**prev, "errors": errors}
-            if errors == 6:
-                alerts.append(f"⚠️ {name}: page unreachable for 6 checks in a row "
+            if errors == 24:
+                alerts.append(f"⚠️ {name}: page unreachable for ~6 hours "
                               f"({race['url']}). The URL may have changed.")
         elif not first_run and prev:
             if res["status"] != prev.get("status"):
