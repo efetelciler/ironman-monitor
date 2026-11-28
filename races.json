@@ -1,0 +1,19 @@
+[
+  {
+    "name": "IRONMAN 70.3 Venice-Jesolo",
+    "url": "https://www.ironman.com/races/im703-venice-jesolo"
+  },
+  {
+    "name": "IRONMAN 70.3 Malaga",
+    "url": "https://www.ironman.com/races/im703-malaga"
+  },
+  {
+    "name": "IRONMAN 70.3 Hradec Kralove (ironman.com)",
+    "url": "https://www.ironman.com/races/im703-hradec-kralove"
+  },
+  {
+    "name": "IRONMAN 70.3 Hradec Kralove (Slotmarket - official registration)",
+    "url": "https://www.slotmarket.pl/en/events",
+    "must_contain": "HRADEC"
+  }
+]
