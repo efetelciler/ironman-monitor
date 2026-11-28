@@ -32,13 +32,15 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-# Order matters: first match wins.
+# The race's own status label is at the top of the page (hero banner), e.g.
+# "REGISTRATION OPENING SOON" + "NOTIFY ME". Further down, the page lists OTHER
+# races with their own labels ("Registration Sold Out May 23, 2027 ..."), so
+# the EARLIEST label on the page is the one that belongs to this race.
 PATTERNS = [
-    ("SOLD_OUT", r"\bsold\s*out\b|\bwait\s*list\b|\bwaitlist\b|vyprodáno|wyprzedane"),
-    ("OPEN", r"registration\s+(is\s+)?(now\s+)?open|register\s+now|sign\s+up\s+now|"
-             r"enter\s+now|book\s+(your\s+)?(slot|place)|zapisy\s+otwarte|registrace\s+(je\s+)?otev"),
-    ("COMING_SOON", r"coming\s+soon|registration\s+opens|opens\s+on|notify\s+me|"
-                    r"get\s+notified|sign\s+up\s+for\s+updates|pre-?registration"),
+    ("COMING_SOON", r"registration\s+opening\s+soon|registration\s+opens|coming\s+soon|notify\s+me"),
+    ("OPEN", r"registration\s+(is\s+)?(now\s+)?open\b|register\s+now|register\s+today|"
+             r"sign\s+up\s+now|enter\s+now"),
+    ("SOLD_OUT", r"\bsold\s*out\b|\bwait\s*list\b|\bwaitlist\b"),
 ]
 SNIPPET_RE = re.compile(r"[^.\n]{0,80}(regist|sold\s*out|wait\s*list|sign\s*up|slot|2027)[^.\n]{0,80}",
                         re.IGNORECASE)
@@ -66,13 +68,14 @@ def classify(text, must_contain=None):
         if not idx:
             return "NOT_LISTED", "", ""
         text = "\n".join(text[max(0, i - 400): i + 400] for i in idx)
-    status, evidence = "UNKNOWN", ""
+    status, evidence, first = "UNKNOWN", "", None
     for st, pat in PATTERNS:
         m = re.search(pat, text, re.IGNORECASE)
-        if m:
-            ctx = text[max(0, m.start() - 40): m.end() + 40]
-            status, evidence = st, re.sub(r"\s+", " ", ctx).strip()
-            break
+        if m and (first is None or m.start() < first.start()):
+            status, first = st, m
+    if first:
+        ctx = text[first.start(): first.end() + 60]
+        evidence = re.sub(r"\s+", " ", ctx).strip()
     snippets = sorted({m.group(0).strip() for m in SNIPPET_RE.finditer(text)})[:12]
     return status, "\n".join(snippets), evidence
 
@@ -82,7 +85,8 @@ def check(race):
     if r.status_code >= 400:
         return {"status": f"HTTP_{r.status_code}", "fingerprint": "", "snippet": ""}
     status, snippet, evidence = classify(page_text(r.text), race.get("must_contain"))
-    fp = hashlib.sha256(snippet.encode()).hexdigest()[:16]
+    # Fingerprint only this race's own label, so changes to other races' cards are ignored.
+    fp = hashlib.sha256(evidence.encode()).hexdigest()[:16]
     print(f"  evidence: {evidence!r}\n  registration text on page:\n    "
           + snippet.replace("\n", "\n    "))
     return {"status": status, "fingerprint": fp, "snippet": snippet[:600], "evidence": evidence}
@@ -139,10 +143,10 @@ def main():
             if res["status"] != prev.get("status"):
                 icon = "🚨 REGISTRATION OPEN" if res["status"] == "OPEN" else "ℹ️ Status changed"
                 alerts.append(f"{icon}: {name}\n{prev.get('status')} → {res['status']}\n{race['url']}"
-                              + (f"\n\n{res['snippet'][:300]}" if res["snippet"] else ""))
+                              f"\n\nPage now says: \"{res.get('evidence', '')}\"")
             elif res["fingerprint"] != prev.get("fingerprint"):
-                alerts.append(f"ℹ️ Registration text changed: {name} (status {res['status']})\n"
-                              f"{race['url']}\n\n{res['snippet'][:300]}")
+                alerts.append(f"ℹ️ Registration label changed: {name} (status {res['status']})\n"
+                              f"{race['url']}\n\nPage now says: \"{res.get('evidence', '')}\"")
         state["races"][name] = res
 
     if first_run:
