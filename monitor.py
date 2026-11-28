@@ -64,24 +64,28 @@ def classify(text, must_contain=None):
         # Only look at the part of the page near the keyword (listing pages).
         idx = [m.start() for m in re.finditer(re.escape(must_contain), text, re.IGNORECASE)]
         if not idx:
-            return "NOT_LISTED", ""
+            return "NOT_LISTED", "", ""
         text = "\n".join(text[max(0, i - 400): i + 400] for i in idx)
-    for status, pat in PATTERNS:
-        if re.search(pat, text, re.IGNORECASE):
+    status, evidence = "UNKNOWN", ""
+    for st, pat in PATTERNS:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            ctx = text[max(0, m.start() - 40): m.end() + 40]
+            status, evidence = st, re.sub(r"\s+", " ", ctx).strip()
             break
-    else:
-        status = "UNKNOWN"
     snippets = sorted({m.group(0).strip() for m in SNIPPET_RE.finditer(text)})[:12]
-    return status, "\n".join(snippets)
+    return status, "\n".join(snippets), evidence
 
 
 def check(race):
     r = requests.get(race["url"], headers=HEADERS, timeout=30)
     if r.status_code >= 400:
         return {"status": f"HTTP_{r.status_code}", "fingerprint": "", "snippet": ""}
-    status, snippet = classify(page_text(r.text), race.get("must_contain"))
+    status, snippet, evidence = classify(page_text(r.text), race.get("must_contain"))
     fp = hashlib.sha256(snippet.encode()).hexdigest()[:16]
-    return {"status": status, "fingerprint": fp, "snippet": snippet[:600]}
+    print(f"  evidence: {evidence!r}\n  registration text on page:\n    "
+          + snippet.replace("\n", "\n    "))
+    return {"status": status, "fingerprint": fp, "snippet": snippet[:600], "evidence": evidence}
 
 
 def notify(message):
@@ -121,7 +125,8 @@ def main():
 
         errors = prev.get("errors", 0) + 1 if res["status"].startswith(("ERROR", "HTTP_")) else 0
         res["errors"] = errors
-        summary.append(f"- {name}: {res['status']}")
+        summary.append(f"- {name}: {res['status']}"
+                       + (f'\n   matched: "{res["evidence"]}"' if res.get("evidence") else ""))
         print(name, "->", res["status"])
 
         if errors:
