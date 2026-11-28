@@ -2,7 +2,7 @@ name: IRONMAN registration monitor
 
 on:
   schedule:
-    - cron: "7 * * * *"   # every hour at :07 (UTC)
+    - cron: "*/15 * * * *"   # every hour at :07 (UTC)
   workflow_dispatch:       # "Run workflow" button for manual tests
 
 permissions:
