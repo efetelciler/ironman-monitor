@@ -94,13 +94,18 @@ def check(race):
 
 def notify(message):
     sent = False
-    token, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
-    if token and chat:
-        resp = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
-                             data={"chat_id": chat, "text": message,
-                                   "disable_web_page_preview": "true"}, timeout=30)
-        print("Telegram:", resp.status_code)
-        sent = sent or resp.ok
+    token = os.getenv("TELEGRAM_BOT_TOKEN")
+    # TELEGRAM_CHAT_ID may hold several IDs separated by commas, e.g. "123,456,-1009876"
+    chats = [c.strip() for c in os.getenv("TELEGRAM_CHAT_ID", "").split(",") if c.strip()]
+    for chat in chats if token else []:
+        try:
+            resp = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                                 data={"chat_id": chat, "text": message,
+                                       "disable_web_page_preview": "true"}, timeout=30)
+            print(f"Telegram ...{chat[-4:]}:", resp.status_code, "" if resp.ok else resp.text[:200])
+            sent = sent or resp.ok
+        except requests.RequestException as e:
+            print(f"Telegram ...{chat[-4:]} failed:", e)
     phone, key = os.getenv("CALLMEBOT_PHONE"), os.getenv("CALLMEBOT_APIKEY")
     if phone and key:
         url = ("https://api.callmebot.com/whatsapp.php?phone=" + urllib.parse.quote(phone)
